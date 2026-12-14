@@ -85,3 +85,15 @@ h2 { font-size: clamp(1.75rem, 3.3vw, 2.65rem); line-height: 1.25; }
   .footer { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+
+.service-link, .service-intro .eyebrow a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+.service-link:hover { color: #2d7048; }
+.service-intro { padding-block: clamp(36px, 7vw, 78px); }
+.service-intro h1 { max-width: 19ch; font-size: clamp(2.1rem, 5.2vw, 3.7rem); }
+.service-intro > p:not(.eyebrow) { margin-block: 18px 25px; color: #e0ebe4; font-size: 1.1rem; }
+.service-detail { min-height: 36vh; }
+.service-detail p { max-width: 65ch; }
