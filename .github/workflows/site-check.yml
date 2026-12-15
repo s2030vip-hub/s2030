@@ -1,0 +1,26 @@
+name: Site validation
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerate pages
+        run: node build.mjs
+      - name: Validate pages, sitemap and links
+        run: python3 scripts/verify-site.py
+      - name: Reject stale committed output
+        shell: bash
+        run: |
+          git diff --exit-code -- index.html services/ sitemap.xml
+          test -z "$(git ls-files --others --exclude-standard -- index.html services/ sitemap.xml)"
