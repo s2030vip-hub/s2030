@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 
 const siteUrl = 'https://s2030vip-hub.github.io/s2030/';
 const brand = 'خدمتي الرقمية';
@@ -78,7 +78,7 @@ function serviceCard(service) {
 
 const home = layout({
   title: `${brand} | خدمات إلكترونية وطلبات عبر واتساب`,
-  description: 'تصفّح 9 خدمات إلكترونية، منها تعبئة النماذج، وإعداد مستندات Word وجداول Excel، وتعديل ملفات PDF وحجز المواعيد. اختر خدمتك وأرسل طلبك عبر واتساب.',
+  description: `تصفّح ${services.length} خدمات إلكترونية، منها تعبئة النماذج، وإعداد مستندات Word وجداول Excel، وتعديل ملفات PDF وحجز المواعيد. اختر خدمتك وأرسل طلبك عبر واتساب.`,
   content: `<section class="hero">
       <div class="wrap hero-inner">
         <div class="hero-copy">
@@ -149,6 +149,12 @@ function servicePage(service) {
 }
 
 mkdirSync(serviceDirectory, { recursive: true });
+const expectedFiles = new Set(services.map(service => service.slug + '.html'));
+for (const entry of readdirSync(serviceDirectory, { withFileTypes: true })) {
+  if (entry.isFile() && entry.name.endsWith('.html') && !expectedFiles.has(entry.name)) {
+    unlinkSync(new URL(entry.name, serviceDirectory));
+  }
+}
 
 const write = (path, content) => writeFileSync(new URL(path, output), content, 'utf8');
 write('index.html', home);

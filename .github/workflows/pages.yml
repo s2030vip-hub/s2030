@@ -1,0 +1,48 @@
+name: Verified Pages deployment
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node build.mjs
+      - run: python3 scripts/verify-site.py
+      - name: Reject stale committed output
+        run: |
+          git diff --exit-code -- index.html services/ sitemap.xml
+          test -z "$(git ls-files --others --exclude-standard -- index.html services/ sitemap.xml)"
+      - name: Stage verified public files only
+        run: |
+          mkdir -p _site/services
+          cp index.html style.css sitemap.xml _site/
+          cp services/*.html _site/services/
+          for f in robots.txt favicon.ico .nojekyll CNAME; do
+            if [ -f "$f" ]; then cp "$f" _site/; fi
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
